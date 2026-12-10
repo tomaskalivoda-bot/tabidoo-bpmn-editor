@@ -1,0 +1,14 @@
+const fs = require('node:fs');
+const path = require('node:path');
+const root = path.resolve(__dirname, '..');
+const original = fs.readFileSync(path.join(root, 'src/widget-script.js'), 'utf8');
+const begin = original.indexOf('(async function startBpmnStudio()');
+const endMarker = '})();';
+const end = original.lastIndexOf(endMarker) + endMarker.length;
+if (begin < 0 || end <= begin || !original.slice(end).includes('}) // do not change this line')) throw Error('Unexpected source layout');
+const moduleDir = path.join(root, 'src/widget');
+fs.mkdirSync(moduleDir, { recursive: true });
+fs.writeFileSync(path.join(moduleDir, 'tabidoo-prefix.txt'), original.slice(0, begin));
+fs.writeFileSync(path.join(moduleDir, 'studio.js'), original.slice(begin, end));
+fs.writeFileSync(path.join(moduleDir, 'tabidoo-suffix.txt'), original.slice(end));
+console.log('Split widget into wrapper + studio module without changing content.');

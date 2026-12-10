@@ -1,0 +1,16 @@
+(async (doo: IDoo) => { // do not change this line
+    // place your code here
+
+/*
+ * BPMN Studio pro Free HTML widget v Tabidoo
+ * Verze: 2026-12-04
+ *
+ * Změny:
+ * - jedna společná formátovací lišta;
+ * - odstraněna barva textu a veškeré vlastní zásahy do SVG textů;
+ * - 12 bezpečných barev výplně přes standardní modeling.setColor();
+ * - změna typu aktivity zachová x, y, šířku a výšku;
+ * - automatická výška reaguje jen na přejmenování, ne na změnu typu;
+ * - čtyři rohové úchyty používají standardní službu resize z diagram-js.
+ */
+

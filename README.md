@@ -1,22 +1,24 @@
-# Tabidoo BPMN Studio
+# Tabidoo BPMN Studio: modularization step 1
 
-This is the initial **no-change baseline**. It preserves the uploaded working code without refactoring.
+This is a **no-functional-change** first modularization step.
 
-## Build
+## Files
 
-Requires Node.js. Run `npm run build` from the repository root. No `npm install` is necessary for this version.
+- `src/widget/studio.js`: BPMN Studio application body, isolated from the Tabidoo wrapper.
+- `src/widget/tabidoo-prefix.txt` and `tabidoo-suffix.txt`: the exact original Tabidoo wrapper and surrounding content.
+- `src/widget-script.js`: **frozen baseline** used to check byte-for-byte equality. Do not edit it.
+- `src/widget.html`, `src/custom-script.js`: unchanged baseline inputs.
+- `scripts/build.js`: assembles the widget and verifies it against the frozen baseline.
+- `dist/`: the three outputs to paste into Tabidoo.
 
-Generated files in `dist/`:
-- `widget.html` -> Tabidoo Free HTML widget, HTML tab
-- `widget-script.js` -> Tabidoo Free HTML widget, Script tab
-- `custom-script.js` -> Tabidoo Custom Script, Script tab
+## Build on Mac
 
-`npm test` checks that source files exist and the Tabidoo wrappers remain present. Build also verifies that each output file is byte-identical to its source.
+Run `npm run build`, then `npm test`. No package installation required.
 
-## Important
+**Do not paste into Tabidoo yet.** The first step only reorganizes sources. `npm run build` will fail if the generated widget differs from the original baseline. When implementing actual features later, this equality check will need to be replaced by targeted regression tests.
 
-- The JavaScript files use Tabidoo's TypeScript-style wrapper and **cannot** be validated by plain `node --check`.
-- The build does **not** yet split modules, bundle dependencies, or implement NavigatedViewer.
-- The build does **not** test runtime behavior in Tabidoo. Test in DEV before deploying to PROD.
-- `src/` is the canonical source. Never edit `dist/` directly.
-- Keep credentials and internal secrets out of this public repository.
+## Next step
+
+Once the baseline build is confirmed, extract one isolated feature from `studio.js` into its own module while preserving execution order and Tabidoo's script wrapper. Do not add NavigatedViewer until the refactoring is verified.
+
+No runtime validation in Tabidoo has been performed. Never put secrets into the public GitHub repository.

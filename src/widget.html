@@ -63,6 +63,10 @@
   }
 
   .pk-formatbar[hidden] { display: none !important; }
+  .pk-viewer-canvas { flex: 1; min-height: 0; position: relative; background: white; }
+  .pk-viewer-canvas[hidden], .pk-canvas[hidden] { display: none !important; }
+  .pk-editor.pk-readonly .pk-formatbar { display: none !important; }
+  .pk-editor.pk-readonly .pk-edit-control { display: none !important; }
 
   .pk-brand {
     display: inline-flex;
@@ -261,6 +265,8 @@
     <button class="pk-btn" id="pk-save-local" type="button">Uložit lokálně</button>
     <button class="pk-btn" id="pk-load-local" type="button">Načíst lokálně</button>
     <button class="pk-btn" id="pk-fit" type="button">Přizpůsobit</button>
+    <button class="pk-btn" id="pk-mode-view" type="button" aria-pressed="false">Prohlížet</button>
+    <button class="pk-btn" id="pk-mode-edit" type="button" aria-pressed="true">Upravit</button>
     <span class="pk-spacer"></span>
   </div>
 
@@ -302,6 +308,7 @@
     </span>
   </div>
 
+  <div class="pk-viewer-canvas" id="pk-bpmn-viewer" hidden></div>
   <div class="pk-canvas" id="pk-bpmn-canvas">
     <div class="pk-toast" id="pk-toast" role="status" aria-live="polite"></div>
   </div>

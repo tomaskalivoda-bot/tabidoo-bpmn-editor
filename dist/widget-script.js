@@ -739,6 +739,57 @@ if (typeof module !== 'undefined' && module.exports) {
       setFormatbarOpen(formatbarOpen);
 
       await importDiagram(EMPTY_DIAGRAM, 'Diagram připraven.');
+      // Viewer stays independent from Modeler; only XML crosses the boundary.
+      const viewerContainer = $('pk-bpmn-viewer');
+      const viewButton = $('pk-mode-view');
+      const editButton = $('pk-mode-edit');
+      let readOnlyViewer = null;
+      let modeBusy = false;
+      const mobile = () => window.matchMedia('(max-width: 700px)').matches;
+      const setModeUi = (view) => {
+        root.classList.toggle('pk-readonly', view);
+        ui.canvas.hidden = view;
+        viewerContainer.hidden = !view;
+        viewButton.setAttribute('aria-pressed', String(view));
+        editButton.setAttribute('aria-pressed', String(!view));
+        // Editing controls are inaccessible in read-only mode.
+        root.querySelectorAll('.pk-mainbar > :not(#pk-mode-view):not(#pk-mode-edit):not(.pk-brand):not(.pk-spacer)').forEach(el => {
+          el.classList.add('pk-edit-control');
+        });
+      };
+      const switchMode = async (view) => {
+        if (modeBusy || (mobile() && !view)) return;
+        modeBusy = true;
+        try {
+          if (view) {
+            const xml = await getXml();
+            if (!readOnlyViewer) {
+              readOnlyViewer = createNavigatedViewerAdapter({
+                container: viewerContainer,
+                loadLibrary: (url, globalName) => doo.functions.scripts.downloadScript(url, globalName)
+              });
+              await readOnlyViewer.initialize();
+            }
+            setModeUi(true);
+            await readOnlyViewer.loadXML(xml);
+          } else {
+            setModeUi(false);
+            refreshCanvas();
+            window.setTimeout(fitViewport, 50);
+          }
+        } catch (error) {
+          setModeUi(false);
+          say('Prohlížeč se nepodařilo spustit: ' + errorMessage(error), true);
+          console.error('[BPMN VIEWER]', error);
+        } finally { modeBusy = false; }
+      };
+      viewButton.addEventListener('click', () => switchMode(true));
+      editButton.addEventListener('click', () => switchMode(false));
+      if (mobile()) {
+        editButton.hidden = true;
+        await switchMode(true);
+      }
+
     } catch (error) {
       console.error('[BPMN INIT]', error);
       say(`Editor se nepodařilo spustit: ${errorMessage(error)}`, true);

@@ -1,24 +1,24 @@
-# Tabidoo BPMN Studio: modularization step 1
+# Tabidoo BPMN Studio: modularization step 2
 
-This is a **no-functional-change** first modularization step.
+The original application behavior is preserved by **byte-identical reconstruction** of the entire widget script. No code logic has been changed.
 
-## Files
+## Source structure
 
-- `src/widget/studio.js`: BPMN Studio application body, isolated from the Tabidoo wrapper.
-- `src/widget/tabidoo-prefix.txt` and `tabidoo-suffix.txt`: the exact original Tabidoo wrapper and surrounding content.
-- `src/widget-script.js`: **frozen baseline** used to check byte-for-byte equality. Do not edit it.
-- `src/widget.html`, `src/custom-script.js`: unchanged baseline inputs.
-- `scripts/build.js`: assembles the widget and verifies it against the frozen baseline.
-- `dist/`: the three outputs to paste into Tabidoo.
+- `src/widget/studio-before-formatting.js`: code before the formatting block.
+- `src/widget/formatting.js`: selection helpers, colors, toolbar controls, activity sizing and resize handles.
+- `src/widget/studio-after-formatting.js`: remaining editor logic including navigation, storage and initialization.
+- `src/widget/tabidoo-prefix.txt`, `tabidoo-suffix.txt`: original Tabidoo wrapper.
+- `src/widget/studio.js`: frozen step-1 baseline; do not edit.
+- `src/widget-script.js`: frozen original baseline; do not edit.
+- `src/widget.html`, `src/custom-script.js`: unchanged.
+- `dist/`: generated Tabidoo paste-ready files.
 
-## Build on Mac
+## Run
 
-Run `npm run build`, then `npm test`. No package installation required.
+From the project root on Mac: `npm run build` and `npm test`. No package installation is required.
 
-**Do not paste into Tabidoo yet.** The first step only reorganizes sources. `npm run build` will fail if the generated widget differs from the original baseline. When implementing actual features later, this equality check will need to be replaced by targeted regression tests.
+The build concatenates source fragments in their original lexical scope and original order. It checks that the combined studio equals the step-1 baseline and the generated widget equals the original widget **byte for byte**.
 
-## Next step
+This is a first physical separation of the formatting region, not yet independent ES modules. Its helpers still rely on the surrounding editor's variables. Future steps can refactor those dependencies with regression tests.
 
-Once the baseline build is confirmed, extract one isolated feature from `studio.js` into its own module while preserving execution order and Tabidoo's script wrapper. Do not add NavigatedViewer until the refactoring is verified.
-
-No runtime validation in Tabidoo has been performed. Never put secrets into the public GitHub repository.
+Do not paste into Tabidoo yet: no functional changes were made. Runtime in Tabidoo has not been tested. Never upload credentials to a public repository.

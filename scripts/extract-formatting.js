@@ -1,0 +1,13 @@
+const fs = require('node:fs');
+const path = require('node:path');
+const root = path.resolve(__dirname, '..');
+const file = path.join(root, 'src/widget/studio.js');
+const text = fs.readFileSync(file, 'utf8');
+const start = text.indexOf('  function isActivity(element) {');
+const end = text.indexOf('  function getLink(element) {', start);
+if (start < 0 || end <= start) throw new Error('Formatting block markers not found');
+const dir = path.join(root, 'src/widget');
+fs.writeFileSync(path.join(dir, 'studio-before-formatting.js'), text.slice(0, start));
+fs.writeFileSync(path.join(dir, 'formatting.js'), text.slice(start, end));
+fs.writeFileSync(path.join(dir, 'studio-after-formatting.js'), text.slice(end));
+console.log('Formatting region extracted, byte-preserving.');

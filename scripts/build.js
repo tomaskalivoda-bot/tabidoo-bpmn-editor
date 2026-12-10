@@ -10,7 +10,8 @@ const widgetParts = [
   'widget/tabidoo-prefix.txt',
   'widget/studio-before-formatting.js',
   'widget/formatting.js',
-  'widget/studio-after-formatting.js',
+  'widget/navigation.js',
+  'widget/studio-after-navigation.js',
   'widget/tabidoo-suffix.txt'
 ];
 const outputs = {
@@ -18,7 +19,8 @@ const outputs = {
   'widget-script.js': Buffer.concat(widgetParts.map(read)),
   'custom-script.js': read('custom-script.js')
 };
-assert.deepEqual(Buffer.concat(['widget/studio-before-formatting.js', 'widget/formatting.js', 'widget/studio-after-formatting.js'].map(read)), read('widget/studio.js'), 'Formatting extraction must match studio baseline');
+assert.deepEqual(Buffer.concat(['widget/navigation.js', 'widget/studio-after-navigation.js'].map(read)), read('widget/studio-after-formatting.js'), 'Navigation extraction must match step-2 baseline');
+assert.deepEqual(Buffer.concat(['widget/studio-before-formatting.js', 'widget/formatting.js', 'widget/navigation.js', 'widget/studio-after-navigation.js'].map(read)), read('widget/studio.js'), 'Formatting extraction must match studio baseline');
 assert.deepEqual(outputs['widget-script.js'], read('widget-script.js'), 'Modularized widget must match original byte for byte');
 for (const [name, content] of Object.entries(outputs)) {
   assert.ok(content.length > 0, `${name} is empty`);

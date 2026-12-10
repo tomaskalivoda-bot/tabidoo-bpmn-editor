@@ -1,0 +1,308 @@
+<!--
+  BPMN Studio pro Free HTML widget v Tabidoo
+  Verze: 2026-12-04
+  Tato verze používá jednu kompaktní formátovací lištu a neobsahuje barvu textu.
+-->
+<link rel="stylesheet" href="https://unpkg.com/bpmn-js@18.6.1/dist/assets/diagram-js.css">
+<link rel="stylesheet" href="https://unpkg.com/bpmn-js@18.6.1/dist/assets/bpmn-font/css/bpmn.css">
+
+<style>
+  .pk-editor,
+  .pk-editor * { box-sizing: border-box; }
+
+  .pk-editor {
+    --pk-blue: #2563eb;
+    --pk-blue-dark: #1d4ed8;
+    --pk-border: #d8e0eb;
+    --pk-soft: #f6f8fb;
+    --pk-text: #172033;
+    --pk-muted: #64748b;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    min-width: 0;
+    height: calc(100vh - 112px);
+    min-height: 520px;
+    overflow: hidden;
+    color: var(--pk-text);
+    background: #fff;
+    border: 1px solid var(--pk-border);
+    border-radius: 10px;
+    font: 13px/1.35 Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  }
+
+  .pk-editor button,
+  .pk-editor input,
+  .pk-editor select { font: inherit; }
+
+  .pk-mainbar,
+  .pk-formatbar {
+    display: flex;
+    align-items: center;
+    flex: 0 0 auto;
+    min-width: 0;
+    border-bottom: 1px solid var(--pk-border);
+  }
+
+  .pk-mainbar {
+    gap: 7px;
+    min-height: 48px;
+    padding: 7px 10px;
+    background: linear-gradient(180deg, #fbfdff 0%, #f5f8fc 100%);
+  }
+
+  .pk-formatbar {
+    gap: 8px;
+    min-height: 48px;
+    padding: 6px 10px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    white-space: nowrap;
+    background: #f8fafc;
+    scrollbar-width: thin;
+  }
+
+  .pk-formatbar[hidden] { display: none !important; }
+
+  .pk-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex: 0 0 auto;
+    margin-right: 5px;
+    color: #173c71;
+    font-size: 15px;
+    font-weight: 750;
+  }
+
+  .pk-brand-mark {
+    display: inline-grid;
+    width: 17px;
+    height: 17px;
+    place-items: center;
+    line-height: 1;
+  }
+
+  .pk-spacer { flex: 1 1 auto; min-width: 8px; }
+
+  .pk-btn,
+  .pk-file {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    min-height: 32px;
+    margin: 0;
+    padding: 0 10px;
+    border: 1px solid #cbd5e1;
+    border-radius: 7px;
+    color: #20304a;
+    background: #fff;
+    font-weight: 650;
+    line-height: 1;
+    vertical-align: middle;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .pk-btn:hover,
+  .pk-file:hover { border-color: #93a4bc; background: #f8fafc; }
+  .pk-btn:focus-visible,
+  .pk-file:focus-visible,
+  .pk-field:focus-visible,
+  .pk-select:focus-visible { outline: 2px solid #93c5fd; outline-offset: 1px; }
+  .pk-btn:disabled { color: #94a3b8; background: #f1f5f9; cursor: not-allowed; }
+
+  .pk-btn-primary { color: #fff; border-color: var(--pk-blue); background: var(--pk-blue); }
+  .pk-btn-primary:hover { border-color: var(--pk-blue-dark); background: var(--pk-blue-dark); }
+  .pk-btn-active { color: #174ea6; border-color: #93c5fd; background: #eff6ff; }
+  .pk-btn-compact { min-height: 30px; padding: 0 8px; }
+
+  .pk-file input { display: none; }
+
+  .pk-group {
+    display: inline-flex;
+    align-items: center;
+    flex: 0 0 auto;
+    gap: 5px;
+  }
+
+  .pk-group-title { color: #334155; font-weight: 750; }
+
+  .pk-divider {
+    flex: 0 0 1px;
+    width: 1px;
+    align-self: stretch;
+    min-height: 30px;
+    margin: 1px 2px;
+    background: #dbe3ee;
+  }
+
+  .pk-check {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    color: #334155;
+    cursor: pointer;
+  }
+
+  .pk-check input { margin: 0; accent-color: var(--pk-blue); }
+
+  .pk-field,
+  .pk-select {
+    height: 30px;
+    min-width: 0;
+    padding: 0 7px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    color: #1e293b;
+    background: #fff;
+  }
+
+  .pk-field-number { width: 66px; }
+  .pk-field-link { width: 150px; }
+  .pk-select { width: 124px; }
+
+  .pk-color-input {
+    width: 32px;
+    height: 30px;
+    padding: 2px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    background: #fff;
+    cursor: pointer;
+  }
+
+  .pk-swatches { display: inline-flex; align-items: center; gap: 3px; }
+  .pk-swatch {
+    width: 23px;
+    height: 23px;
+    padding: 0;
+    border: 1px solid rgba(15, 23, 42, .22);
+    border-radius: 5px;
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,.5);
+    cursor: pointer;
+  }
+  .pk-swatch:hover { transform: translateY(-1px); box-shadow: 0 2px 6px rgba(15,23,42,.18); }
+
+  .pk-canvas {
+    position: relative;
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: hidden;
+    background: #fff;
+  }
+
+  .pk-canvas .djs-container,
+  .pk-canvas .bjs-container { width: 100% !important; height: 100% !important; }
+
+  .pk-toast {
+    position: absolute;
+    right: 14px;
+    bottom: 14px;
+    z-index: 30;
+    max-width: min(480px, calc(100% - 28px));
+    padding: 9px 12px;
+    border: 1px solid #bfdbfe;
+    border-radius: 8px;
+    color: #1e3a5f;
+    background: rgba(239, 246, 255, .96);
+    box-shadow: 0 8px 25px rgba(15,23,42,.12);
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(6px);
+    transition: opacity .16s ease, transform .16s ease;
+  }
+  .pk-toast.pk-show { opacity: 1; transform: translateY(0); }
+  .pk-toast.pk-error { color: #991b1b; border-color: #fecaca; background: rgba(254,242,242,.97); }
+
+  .pk-resize-handle {
+    width: 11px;
+    height: 11px;
+    border: 2px solid #fff;
+    border-radius: 2px;
+    background: #2563eb;
+    box-shadow: 0 0 0 1px #2563eb;
+  }
+  .pk-resize-handle[data-direction="nw"],
+  .pk-resize-handle[data-direction="se"] { cursor: nwse-resize; }
+  .pk-resize-handle[data-direction="ne"],
+  .pk-resize-handle[data-direction="sw"] { cursor: nesw-resize; }
+
+  .pk-link-badge {
+    display: grid;
+    width: 22px;
+    height: 22px;
+    place-items: center;
+    border: 2px solid #fff;
+    border-radius: 50%;
+    color: #fff;
+    background: #2563eb;
+    box-shadow: 0 1px 5px rgba(15,23,42,.28);
+    font-size: 13px;
+    font-weight: 800;
+    line-height: 1;
+  }
+
+  @media (max-width: 900px) {
+    .pk-editor { height: calc(100vh - 88px); min-height: 460px; }
+    .pk-mainbar { overflow-x: auto; }
+    .pk-brand { position: sticky; left: 0; z-index: 2; padding-right: 4px; background: #f8fbfe; }
+  }
+</style>
+
+<div class="pk-editor" id="pk-bpmn-editor">
+  <div class="pk-mainbar">
+    <span class="pk-brand"><span class="pk-brand-mark">◇</span>BPMN Studio</span>
+    <button class="pk-btn" id="pk-tools-toggle" type="button" aria-expanded="true">⚙ Formátování ▴</button>
+    <button class="pk-btn" id="pk-new" type="button">Nový</button>
+    <label class="pk-file" for="pk-open-file">Otevřít BPMN<input id="pk-open-file" type="file" accept=".bpmn,.xml,text/xml,application/xml"></label>
+    <button class="pk-btn pk-btn-primary" id="pk-export" type="button">↧ Export BPMN</button>
+    <button class="pk-btn" id="pk-save-local" type="button">Uložit lokálně</button>
+    <button class="pk-btn" id="pk-load-local" type="button">Načíst lokálně</button>
+    <button class="pk-btn" id="pk-fit" type="button">Přizpůsobit</button>
+    <span class="pk-spacer"></span>
+  </div>
+
+  <!-- Jediná společná formátovací lišta. Všechny formátovací funkce jsou v jednom řádku. -->
+  <div class="pk-formatbar" id="pk-formatbar">
+    <span class="pk-group">
+      <strong class="pk-group-title">Rozměry</strong>
+      <label class="pk-check" title="Zvětší výšku pouze po změně názvu aktivity; změna typu rozměry nemění."><input id="pk-auto-height" type="checkbox" checked> Automatická výška</label>
+      <label>Š <input class="pk-field pk-field-number" id="pk-width" type="number" min="60" step="5" value="150"></label>
+      <label>V <input class="pk-field pk-field-number" id="pk-height" type="number" min="40" step="5" value="80"></label>
+      <button class="pk-btn pk-btn-compact" id="pk-apply-size" type="button">Nastavit</button>
+      <button class="pk-btn pk-btn-compact" id="pk-select-activities" type="button">Označit aktivity</button>
+      <button class="pk-btn pk-btn-compact" id="pk-unify-size" type="button">Sjednotit podle vzoru</button>
+    </span>
+
+    <span class="pk-divider" aria-hidden="true"></span>
+
+    <span class="pk-group">
+      <strong class="pk-group-title">Odkaz</strong>
+      <input class="pk-field pk-field-link" id="pk-link-target" type="text" placeholder="diagram_key" aria-label="Cílový diagram">
+      <select class="pk-select" id="pk-link-type" aria-label="Typ odkazu">
+        <option value="process-detail">Detail procesu</option>
+        <option value="support-process">Podpůrný proces</option>
+        <option value="external">Externí diagram</option>
+      </select>
+      <button class="pk-btn pk-btn-compact" id="pk-save-link" type="button">Uložit odkaz</button>
+      <button class="pk-btn pk-btn-compact" id="pk-remove-link" type="button">Odebrat</button>
+    </span>
+
+    <span class="pk-divider" aria-hidden="true"></span>
+
+    <span class="pk-group">
+      <strong class="pk-group-title">Barvy</strong>
+      <span class="pk-swatches" id="pk-swatches" aria-label="Paleta barev"></span>
+      <label title="Vlastní barva výplně">Výplň <input class="pk-color-input" id="pk-fill" type="color" value="#dbeafe"></label>
+      <label title="Barva obrysu">Obrys <input class="pk-color-input" id="pk-stroke" type="color" value="#334155"></label>
+      <button class="pk-btn pk-btn-compact" id="pk-apply-color" type="button">Použít</button>
+      <button class="pk-btn pk-btn-compact" id="pk-reset-color" type="button">↺ Výchozí</button>
+    </span>
+  </div>
+
+  <div class="pk-canvas" id="pk-bpmn-canvas">
+    <div class="pk-toast" id="pk-toast" role="status" aria-live="polite"></div>
+  </div>
+</div>
